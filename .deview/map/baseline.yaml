@@ -1,0 +1,270 @@
+# Written by DeView's baseline mapping: background for agents (ADR-0013). Edit freely; a human edit is never overwritten.
+version: 1
+generated:
+  by: deview-map
+  engine: 0.1.0
+  commit: a94cae9
+  at: 2026-12-13T16:53:24.883Z
+notes:
+  - id: extension-purpose
+    text: JSONView is a browser Web extension for Firefox and Chrome, also listed for Edge, that formats application/json documents with highlighting and collapsible arrays and objects.
+    topic: structure
+    component: jsonview-extension
+    paths:
+      - README.md
+    source: ai
+    confidence: 1
+  - id: typescript-in-src
+    text: Extension code is TypeScript under src/; the README workflow is corepack enable, pnpm i, then pnpm start to build.
+    topic: structure
+    component: jsonview-extension
+    paths:
+      - README.md
+      - package.json
+      - src/background-common.ts
+    source: ai
+    confidence: 1
+  - id: background-entry-split
+    text: Separate background-chrome.ts and background-firefox.ts entry points share detection, storage, and messaging logic from background-common.ts.
+    topic: structure
+    component: jsonview-extension
+    paths:
+      - src/background-chrome.ts
+      - src/background-firefox.ts
+      - src/background-common.ts
+    source: ai
+    confidence: 1
+  - id: background-main-frame-listener
+    text: Background scripts listen to chrome.webRequest.onHeadersReceived for main_frame requests on <all_urls> and record URLs whose headers indicate JSON.
+    topic: interface
+    component: jsonview-extension
+    paths:
+      - src/background-chrome.ts
+      - src/background-firefox.ts
+    source: ai
+    confidence: 1
+  - id: chrome-nonblocking-headers
+    text: The Chrome listener registers only responseHeaders and returns the response headers unchanged from its detectJSON function.
+    topic: interface
+    component: jsonview-extension
+    paths:
+      - src/background-chrome.ts
+    source: ai
+    confidence: 1
+  - id: firefox-blocking-header-rewrite
+    text: The Firefox listener registers blocking plus responseHeaders and rewrites a JSON content-type header to text/plain; charset=UTF-8 to avoid Firefox's built-in JSON viewer.
+    topic: interface
+    component: jsonview-extension
+    paths:
+      - src/background-firefox.ts
+    source: ai
+    confidence: 1
+  - id: is-json-message-protocol
+    text: Content scripts ask the background script with the exact message 'jsonview-is-json'; other messages are ignored, and the async lookup branch returns true for sendResponse.
+    topic: interface
+    component: jsonview-extension
+    paths:
+      - src/background-common.ts
+    source: ai
+    confidence: 1
+  - id: file-url-json-shortcut
+    text: The message listener responds true immediately for sender URLs starting with file:// and ending .json, and false when sender.url is absent.
+    topic: convention
+    component: jsonview-extension
+    paths:
+      - src/background-common.ts
+    source: ai
+    confidence: 1
+  - id: session-storage-one-shot
+    text: "JSON URLs are stored as {[url]: true} in chrome.storage.session; hasJsonUrl reads the key and then removes it, making the lookup one-shot."
+    topic: data
+    component: jsonview-extension
+    paths:
+      - src/background-common.ts
+    source: ai
+    confidence: 1
+  - id: json-content-type-matching
+    text: isJSONContentType accepts application/json and application/<suffix>+json followed by end-of-string or a semicolon parameter separator.
+    topic: convention
+    component: jsonview-extension
+    paths:
+      - src/content-type.ts
+      - src/content-type.test.ts
+    source: ai
+    confidence: 1
+  - id: event-json-guards
+    text: isEventJSON returns undefined for missing response headers, non-main_frame events, tabId -1, redirect statuses 300-399, or a non-JSON content-type header.
+    topic: convention
+    component: jsonview-extension
+    paths:
+      - src/background-common.ts
+    source: ai
+    confidence: 1
+  - id: sharepoint-header-exclusion
+    text: isEventJSON returns undefined when a microsoftsharepointteamservices header is present, special-casing Sharepoint pages that retain a JSON content-type.
+    topic: convention
+    component: jsonview-extension
+    paths:
+      - src/background-common.ts
+    source: ai
+    confidence: 1
+  - id: invalid-json-shows-raw
+    text: README states JSONView still shows the raw text when a JSON document contains errors, rather than failing to display it.
+    topic: interface
+    component: jsonview-extension
+    paths:
+      - README.md
+    source: ai
+    confidence: 1
+  - id: local-file-firefox-caveats
+    text: Firefox cannot fire onHeadersReceived for local files, and README notes local .json files use Firefox's built-in viewer unless devtools.jsonview.enabled is false.
+    topic: operations
+    component: jsonview-extension
+    paths:
+      - src/background-firefox.ts
+      - README.md
+    source: ai
+    confidence: 1
+  - id: collapse-click-delegation
+    text: "Collapse handling is delegated on document click: it finds the .collapser sibling and toggles collapsed on both the collapser and the following .collapsible element."
+    topic: interface
+    component: jsonview-extension
+    paths:
+      - src/collapse.ts
+      - data/default.js
+    source: ai
+    confidence: 1
+  - id: collapse-keyboard-keys
+    text: On keyup, ArrowLeft collapses .collapsible/.collapser elements except those whose parent has id=json, ArrowRight removes collapsed from all .collapsed elements, and modifier-key combos are ignored.
+    topic: interface
+    component: jsonview-extension
+    paths:
+      - src/collapse.ts
+      - README.md
+    source: ai
+    confidence: 1
+  - id: plain-js-collapse-copy
+    text: data/default.js contains a plain-JavaScript DOMContentLoaded collapse implementation using keyCode 37/39, separate from src/collapse.ts which uses evt.key ArrowLeft/ArrowRight.
+    topic: structure
+    component: jsonview-extension
+    paths:
+      - data/default.js
+      - src/collapse.ts
+    source: ai
+    confidence: 1
+  - id: build-outputs
+    text: pnpm start (./build.sh) builds build-firefox (load its manifest.json in Firefox) and build-chrome (load unpacked in Chrome/Edge); publishing produces jsonview-chrome.zip and jsonview-firefox.zip.
+    topic: operations
+    component: build-and-ci
+    paths:
+      - README.md
+      - package.json
+    source: ai
+    confidence: 1
+  - id: package-scripts
+    text: package.json scripts are start=./build.sh, lint=eslint src, watch=npm-watch on src/*.ts, rollup, and tests=http-server ./tests/.
+    topic: operations
+    component: build-and-ci
+    paths:
+      - package.json
+    source: ai
+    confidence: 1
+  - id: dev-dependencies-only
+    text: package.json lists only devDependencies (TypeScript, Rollup, ESLint and plugins, @types/chrome, web-ext-types, http-server, npm-watch); no runtime dependencies are listed.
+    topic: dependency
+    component: build-and-ci
+    paths:
+      - package.json
+    source: ai
+    confidence: 1
+  - id: package-manager-pin
+    text: package.json is type module at version 3.2.0 and pins packageManager to pnpm@8.15.8 with a sha256 hash.
+    topic: dependency
+    component: build-and-ci
+    paths:
+      - package.json
+    source: ai
+    confidence: 1
+  - id: eslint-flat-config
+    text: ESLint uses a flat typescript-eslint config with type-checked and stylistic presets plus array-func, sonarjs, and selected github rules; no-alert, no-console, and no-debugger are errors.
+    topic: convention
+    component: build-and-ci
+    paths:
+      - eslint.config.js
+      - package.json
+    source: ai
+    confidence: 1
+  - id: locales-in-package
+    text: package.json lists locale descriptions for 21 locales and credits translators by locale.
+    topic: data
+    component: jsonview-extension
+    paths:
+      - package.json
+    source: ai
+    confidence: 1
+  - id: node-tests-beside-src
+    text: Unit tests live beside source in src/ (content-type.test.ts, jsonformatter.test.ts) using node:test and node:assert strict.
+    topic: testing
+    component: jsonview-extension
+    paths:
+      - src/content-type.test.ts
+      - src/jsonformatter.test.ts
+    source: ai
+    confidence: 1
+  - id: content-type-test-cases
+    text: Content-type tests accept hal/jrd/ld/vnd +json types and charset parameters, and reject text/html, text/json, text/text, and the empty string.
+    topic: testing
+    component: jsonview-extension
+    paths:
+      - src/content-type.test.ts
+    source: ai
+    confidence: 1
+  - id: formatter-html-expectations
+    text: jsonformatter tests compare JSON inputs to exact HTML strings with collapser/collapsible spans, prop titles like <root>.hey, and classes such as num, string, and bool.
+    topic: testing
+    component: jsonview-extension
+    paths:
+      - src/jsonformatter.test.ts
+    source: ai
+    confidence: 1
+  - id: formatter-escapes-string-html
+    text: A formatter test expects angle brackets in string values to be HTML-escaped, e.g. thr<h1>ee becomes thr&lt;h1&gt;ee in the generated HTML.
+    topic: testing
+    component: jsonview-extension
+    paths:
+      - src/jsonformatter.test.ts
+    source: ai
+    confidence: 1
+  - id: formatter-quoted-prop-title
+    text: Formatter tests give identifier-like property names a path title (<root>.float), but the numeric-like key '10.5' gets an extra quoted class and an empty title.
+    topic: testing
+    component: jsonview-extension
+    paths:
+      - src/jsonformatter.test.ts
+    source: ai
+    confidence: 1
+  - id: formatter-large-number-expectation
+    text: A jsonformatter test expects the large integer 9117199254740991 to render as 9117199254740992 in the generated HTML.
+    topic: testing
+    component: jsonview-extension
+    paths:
+      - src/jsonformatter.test.ts
+    source: ai
+    confidence: 0.95
+  - id: manual-test-fixtures-server
+    text: The tests/ folder is served by http-server via pnpm tests so its JSON files can be viewed manually in the browser.
+    topic: testing
+    component: test-fixtures
+    paths:
+      - package.json
+      - README.md
+    source: ai
+    confidence: 1
+  - id: no-safari-version
+    text: README states there is no Safari version because publishing a free extension to the Mac App Store costs $100/year.
+    topic: structure
+    component: jsonview-extension
+    paths:
+      - README.md
+    source: ai
+    confidence: 1

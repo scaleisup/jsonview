@@ -1,0 +1,9 @@
+# DeView settings for this repo. See docs/deview-format.md, section 3, in the DeView repo.
+version: 1
+workspace: jsonview
+repo:
+  slug: jsonview
+  role: member
+decisions:
+  paths:
+    - .deview/decisions

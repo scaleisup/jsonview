@@ -1,0 +1,76 @@
+# Written by DeView's baseline mapping: background for agents (ADR-0013). Edit freely; a human edit is never overwritten.
+version: 1
+generated:
+  by: deview-map
+  engine: 0.1.0
+  commit: a94cae9
+  at: 2026-12-13T16:53:24.883Z
+components:
+  - id: jsonview-extension
+    name: JSONView Browser Extension
+    kind: app
+    description: WebExtension for Firefox, Chrome and Edge that detects JSON responses and renders them as formatted, highlighted, collapsible HTML.
+    paths:
+      - src/**
+    tech:
+      - TypeScript
+      - WebExtensions
+    provides:
+      - id: extension-package
+        type: package
+        spec: package.json
+      - id: json-detection
+        type: event
+    depends_on:
+      - ref: browser-webextension-apis
+        type: calls
+        origin: inferred
+        confidence: 0.8
+    origin: inferred
+    confidence: 0.96
+  - id: browser-webextension-apis
+    name: Browser WebExtension APIs
+    kind: external
+    description: Browser extension APIs for webRequest header detection, runtime messaging, and session storage used by background and content scripts.
+    tech:
+      - WebExtensions API
+    origin: inferred
+    confidence: 0.9
+  - id: build-and-ci
+    name: Build and CI
+    kind: infra
+    description: Build, packaging and CI using pnpm, Rollup, TypeScript and the PR build workflow to produce Chrome and Firefox extension packages.
+    paths:
+      - package.json
+      - .github/workflows/pr-build.yml
+    tech:
+      - pnpm
+      - Rollup
+      - TypeScript
+      - GitHub Actions
+    provides:
+      - id: build-cli
+        type: cli
+        spec: package.json
+    depends_on:
+      - ref: jsonview-extension
+        type: deploys_with
+        origin: inferred
+        confidence: 0.8
+    origin: inferred
+    confidence: 0.88
+  - id: test-fixtures
+    name: Test Fixtures
+    kind: app
+    description: Sample JSON documents served by a local http-server during manual testing of the extension.
+    paths:
+      - tests/**
+    tech:
+      - JSON
+    provides:
+      - id: local-test-server
+        type: http
+        paths:
+          - tests/**
+    origin: inferred
+    confidence: 0.75
